@@ -34,6 +34,50 @@ function rowFrames(row: number, from = 0, to = COLS - 1): number[] {
 export function createWizardAnims(scene: Phaser.Scene): void {
   const a = scene.anims;
   if (a.exists("wizard-hurt")) return;
+  if (!scene.textures.exists(WIZARD_KEY)) {
+    const tex = scene.textures.createCanvas(WIZARD_KEY, 48, 48);
+    if (tex) {
+      const ctx = tex.getContext();
+      ctx.fillStyle = "#44cc88";
+      ctx.beginPath();
+      ctx.arc(24, 24, 18, 0, Math.PI * 2);
+      ctx.fill();
+      tex.refresh();
+    }
+    for (const f of FACINGS) {
+      a.create({
+        key: `wizard-idle-${f}`,
+        frames: [{ key: WIZARD_KEY, frame: 0 }],
+        frameRate: 6,
+        repeat: -1,
+      });
+      a.create({
+        key: `wizard-cast-${f}`,
+        frames: [{ key: WIZARD_KEY, frame: 0 }],
+        frameRate: 14,
+        repeat: 0,
+      });
+    }
+    a.create({
+      key: "wizard-hurt",
+      frames: [{ key: WIZARD_KEY, frame: 0 }],
+      frameRate: 8,
+      repeat: 0,
+    });
+    a.create({
+      key: "wizard-die",
+      frames: [{ key: WIZARD_KEY, frame: 0 }],
+      frameRate: 5,
+      repeat: 0,
+    });
+    a.create({
+      key: "wizard-impact",
+      frames: [{ key: WIZARD_KEY, frame: 0 }],
+      frameRate: 16,
+      repeat: 0,
+    });
+    return;
+  }
   for (const f of FACINGS) {
     a.create({
       key: `wizard-idle-${f}`,

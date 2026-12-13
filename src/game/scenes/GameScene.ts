@@ -258,8 +258,10 @@ export class GameScene extends Phaser.Scene {
     const tx = m.body.x;
     const ty = m.body.y - (m.body.getData("aim") as number);
     this.hero.cast(tx, ty);
+    const wizardTexture = this.textures.get(WIZARD_KEY);
+    const boltFrame = wizardTexture.frameTotal > BOLT_FRAME ? BOLT_FRAME : 0;
     const bolt = this.add
-      .sprite(this.wizard.x, this.wizard.y - 30, WIZARD_KEY, BOLT_FRAME)
+      .sprite(this.wizard.x, this.wizard.y - 30, WIZARD_KEY, boltFrame)
       .setScale(WIZARD_SCALE);
     bolt.setRotation(Math.atan2(ty - bolt.y, tx - bolt.x) + Math.PI / 2);
     this.tweens.add({
