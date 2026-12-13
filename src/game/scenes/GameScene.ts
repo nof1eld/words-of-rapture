@@ -16,6 +16,7 @@ import {
 } from "../../core/config";
 import { playSfx, startMusic, stopMusic } from "../audio";
 import {
+  BOLT_FRAME,
   WIZARD_KEY,
   WIZARD_SCALE,
   Wizard,
@@ -258,7 +259,7 @@ export class GameScene extends Phaser.Scene {
     const ty = m.body.y - (m.body.getData("aim") as number);
     this.hero.cast(tx, ty);
     const bolt = this.add
-      .sprite(this.wizard.x, this.wizard.y - 30, WIZARD_KEY, 0)
+      .sprite(this.wizard.x, this.wizard.y - 30, WIZARD_KEY, BOLT_FRAME)
       .setScale(WIZARD_SCALE);
     bolt.setRotation(Math.atan2(ty - bolt.y, tx - bolt.x) + Math.PI / 2);
     this.tweens.add({
