@@ -102,32 +102,9 @@ export function loadEnemies(scene: Phaser.Scene): void {
 export function createEnemyAnims(scene: Phaser.Scene): void {
   const a = scene.anims;
   if (a.exists("enemy-plain-walk")) return;
-  const fallbackVariants = new Set<Variant>();
-  for (const v of VARIANTS) {
-    const key = `enemy-${v}`;
-    if (!scene.textures.exists(key)) {
-      fallbackVariants.add(v);
-      const tex = scene.textures.createCanvas(key, 48, 48);
-      if (tex) {
-        const ctx = tex.getContext();
-        ctx.fillStyle = v === "slime" || v === "sporeling" ? "#55cc66" : "#e6e6d2";
-        ctx.beginPath();
-        ctx.ellipse(24, 30, 18, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        tex.refresh();
-      }
-    }
-  }
   for (const v of VARIANTS) {
     const key = `enemy-${v}`;
     const s = SHEETS[v];
-    if (fallbackVariants.has(v)) {
-      const frames = [{ key, frame: 0 }];
-      a.create({ key: `${key}-walk`, frames, frameRate: 8, repeat: -1 });
-      a.create({ key: `${key}-hurt`, frames, frameRate: 12, repeat: 0 });
-      a.create({ key: `${key}-death`, frames, frameRate: 10, repeat: 0 });
-      continue;
-    }
     const range = (clip: Clip) =>
       a.generateFrameNumbers(key, {
         start: clip.row * s.cols,
@@ -213,50 +190,4 @@ export function playEnemyHit(sprite: Phaser.GameObjects.Sprite): void {
     if (baseTint !== undefined) sprite.setTint(baseTint);
     else sprite.clearTint();
   });
-}
-
-export function createFallbackEnemies(scene: Phaser.Scene): void {
-  const fallbackVariants = new Set<Variant>();
-  for (const v of VARIANTS) {
-    const key = `enemy-${v}`;
-    if (!scene.textures.exists(key)) {
-      fallbackVariants.add(v);
-      const tex = scene.textures.createCanvas(key, 48, 48);
-      if (tex) {
-        const ctx = tex.getContext();
-        ctx.fillStyle = v === "slime" || v === "sporeling" ? "#55cc66" : "#e6e6d2";
-        ctx.beginPath();
-        ctx.ellipse(24, 30, 18, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-        tex.refresh();
-      }
-    }
-  }
-  for (const v of VARIANTS) {
-    const key = `enemy-${v}`;
-    const s = SHEETS[v];
-    const range = (clip: Clip) =>
-      scene.anims.generateFrameNumbers(key, {
-        start: clip.row * s.cols,
-        end: clip.row * s.cols + clip.count - 1,
-      });
-    scene.anims.create({
-      key: `${key}-walk`,
-      frames: range(s.walk),
-      frameRate: 8,
-      repeat: -1,
-    });
-    scene.anims.create({
-      key: `${key}-hurt`,
-      frames: range(s.hurt),
-      frameRate: 12,
-      repeat: 0,
-    });
-    scene.anims.create({
-      key: `${key}-death`,
-      frames: range(s.death),
-      frameRate: 10,
-      repeat: 0,
-    });
-  }
 }

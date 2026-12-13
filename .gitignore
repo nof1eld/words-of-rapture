@@ -11,10 +11,7 @@ dist
 dist-ssr
 *.local
 
-# Licensed sprite assets (keep locally, never publish)
-public/assets/wizard/
-public/assets/skeletons/
-public/assets/monsters/
+# Licensed sprite assets are tracked so deployed builds include them
 
 # Unused source tracks and inspector
 *.mp3
