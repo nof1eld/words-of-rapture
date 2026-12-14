@@ -110,9 +110,24 @@ export function createEnemyAnims(scene: Phaser.Scene): void {
         start: clip.row * s.cols,
         end: clip.row * s.cols + clip.count - 1,
       });
-    a.create({ key: `${key}-walk`, frames: range(s.walk), frameRate: 8, repeat: -1 });
-    a.create({ key: `${key}-hurt`, frames: range(s.hurt), frameRate: 12, repeat: 0 });
-    a.create({ key: `${key}-death`, frames: range(s.death), frameRate: 10, repeat: 0 });
+    a.create({
+      key: `${key}-walk`,
+      frames: range(s.walk),
+      frameRate: 8,
+      repeat: -1,
+    });
+    a.create({
+      key: `${key}-hurt`,
+      frames: range(s.hurt),
+      frameRate: 12,
+      repeat: 0,
+    });
+    a.create({
+      key: `${key}-death`,
+      frames: range(s.death),
+      frameRate: 10,
+      repeat: 0,
+    });
   }
 }
 
