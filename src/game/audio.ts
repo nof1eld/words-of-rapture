@@ -2,6 +2,9 @@ import { getSettings } from "./settings";
 
 export type Sfx = "cast" | "hit" | "kill" | "damage" | "miss";
 
+const HIT_SOUND_PATH = "assets/sfx/hit-sound.ogg";
+const CAST_SOUND_PATH = "assets/sfx/spell-fire.ogg";
+
 let ctx: AudioContext | null = null;
 let musicGain: GainNode | null = null;
 
@@ -9,6 +12,12 @@ let musicBuffer: AudioBuffer | null = null;
 let musicSource: AudioBufferSourceNode | null = null;
 let musicLoadPromise: Promise<AudioBuffer | null> | null = null;
 let musicRequested = false;
+let hitBuffer: AudioBuffer | null = null;
+let hitLoadPromise: Promise<AudioBuffer | null> | null = null;
+let pendingHitCount = 0;
+let castBuffer: AudioBuffer | null = null;
+let castLoadPromise: Promise<AudioBuffer | null> | null = null;
+let pendingCastCount = 0;
 
 function ensure(): AudioContext | null {
   if (!ctx) {
@@ -62,13 +71,23 @@ export function playSfx(name: Sfx): void {
   if (!c) return;
   const v = s.sfx;
   const out = c.destination;
+  if (name === "hit") {
+    playAssetSfx(c, HIT_SOUND_PATH, hitBuffer, hitLoadPromise, pendingHitCount, () => pendingHitCount, (buffer, promise, count) => {
+      hitBuffer = buffer;
+      hitLoadPromise = promise;
+      pendingHitCount = count;
+    }, v);
+    return;
+  }
+  if (name === "cast") {
+    playAssetSfx(c, CAST_SOUND_PATH, castBuffer, castLoadPromise, pendingCastCount, () => pendingCastCount, (buffer, promise, count) => {
+      castBuffer = buffer;
+      castLoadPromise = promise;
+      pendingCastCount = count;
+    }, v);
+    return;
+  }
   switch (name) {
-    case "cast":
-      note(520, 0.15, "square", 0.12 * v, out, 900);
-      break;
-    case "hit":
-      note(220, 0.12, "sawtooth", 0.18 * v, out, 80);
-      break;
     case "kill":
       note(330, 0.25, "triangle", 0.25 * v, out, 60);
       break;
@@ -76,9 +95,55 @@ export function playSfx(name: Sfx): void {
       note(160, 0.3, "sawtooth", 0.3 * v, out, 50);
       break;
     case "miss":
-      note(120, 0.05, "square", 0.06 * v, out);
+      note(260, 0.12, "square", 0.2 * v, out, 110);
       break;
   }
+}
+
+function playAssetSfx(
+  c: AudioContext,
+  path: string,
+  buffer: AudioBuffer | null,
+  loadPromise: Promise<AudioBuffer | null> | null,
+  pendingCount: number,
+  getPendingCount: () => number,
+  update: (buffer: AudioBuffer | null, promise: Promise<AudioBuffer | null> | null, count: number) => void,
+  volume: number,
+): void {
+  if (buffer) {
+    playBuffer(c, buffer, volume);
+    return;
+  }
+  const queued = pendingCount + 1;
+  update(null, loadPromise, queued);
+  if (loadPromise) return;
+  const promise = fetch(path)
+    .then((response) => (response.ok ? response.arrayBuffer() : null))
+    .then((data) => (data ? c.decodeAudioData(data) : null))
+    .then((decoded) => {
+      const pending = getPendingCount();
+      update(decoded, promise, 0);
+      if (decoded) {
+        for (let i = 0; i < pending; i++) playBuffer(c, decoded, getSettings().sfx);
+      }
+      return decoded;
+    })
+    .catch(() => {
+      update(null, null, 0);
+      return null;
+    });
+  update(null, promise, queued);
+}
+
+function playBuffer(c: AudioContext, buffer: AudioBuffer, volume: number): void {
+  if (volume <= 0 || getSettings().muted) return;
+  const source = c.createBufferSource();
+  const gain = c.createGain();
+  source.buffer = buffer;
+  gain.gain.value = volume;
+  source.connect(gain);
+  gain.connect(c.destination);
+  source.start(0);
 }
 
 async function loadMusic(): Promise<AudioBuffer | null> {
