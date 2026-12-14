@@ -54,6 +54,7 @@ export class GameScene extends Phaser.Scene {
   private nextId = 1;
   private hp = PLAYER_HP;
   private score = 0;
+  private waveStartScore = 0;
   private ended = false;
   private keyHandler = (e: KeyboardEvent): void => this.onKey(e);
 
@@ -66,6 +67,7 @@ export class GameScene extends Phaser.Scene {
     this.nextId = 1;
     this.hp = PLAYER_HP;
     this.score = 0;
+    this.waveStartScore = 0;
     this.ended = false;
 
     this.setupTheme();
@@ -141,8 +143,40 @@ export class GameScene extends Phaser.Scene {
 
   private onPhase(phase: Phase) {
     if (phase !== "tutorial") this.hint.setVisible(false);
+    if (phase === "wave1" || phase === "wave2" || phase === "wave3") {
+      const waveNumber = Number(phase.slice(-1));
+      const message = waveNumber === 1
+        ? `WAVE ${waveNumber}/3  •  BEGIN`
+        : `WAVE ${waveNumber}/3  •  LAST WAVE +${this.score - this.waveStartScore}`;
+      this.showWaveMessage(message);
+      this.waveStartScore = this.score;
+    }
     if (phase === "boss") this.clearMonsters();
     if (phase === "ending") this.finishRun(this.waves.victory);
+  }
+
+  private showWaveMessage(message: string): void {
+    const toast = this.add
+      .text(W / 2, GAME_H * 0.43, message, {
+        fontFamily: "monospace",
+        fontSize: "23px",
+        color: "#ffe3a8",
+        backgroundColor: "#171128dd",
+        padding: { x: 18, y: 12 },
+        stroke: "#8058a5",
+        strokeThickness: 1,
+      })
+      .setOrigin(0.5)
+      .setDepth(250)
+      .setAlpha(0);
+    this.tweens.add({
+      targets: toast,
+      alpha: 1,
+      duration: 160,
+      yoyo: true,
+      hold: 1250,
+      onComplete: () => toast.destroy(),
+    });
   }
 
   private spawn(kind: EnemyKind) {
@@ -212,7 +246,7 @@ export class GameScene extends Phaser.Scene {
         this.onComplete(r.id);
         break;
       case "miss":
-        this.cameras.main.shake(80, 0.002);
+        this.cameras.main.shake(140, 0.009);
         playSfx("miss");
         break;
       default:
@@ -270,8 +304,9 @@ export class GameScene extends Phaser.Scene {
       onComplete: () => {
         bolt.destroy();
         this.impact(tx, ty);
+        playSfx("hit");
         playEnemyHit(m.body);
-        this.stunEnemy(m);
+        if (m.kind !== "orc") this.stunEnemy(m);
         onHit();
       },
     });

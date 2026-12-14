@@ -30,3 +30,4 @@ public/inspect.html
 *.sln
 *.sw?
 AGENTS.md
+!public/assets/sfx/*.ogg
